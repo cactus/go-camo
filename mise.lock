@@ -91,7 +91,7 @@ backend = "go:go.uber.org/nilaway/cmd/nilaway"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/perf/cmd/benchstat"]]
-version = "0.0.0-20261009192801-be2c69fb417e"
+version = "0.0.0-20261117185222-4febdb082b2c"
 backend = "go:golang.org/x/perf/cmd/benchstat"
 specifiers = ["latest"]
 
