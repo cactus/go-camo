@@ -86,7 +86,7 @@ backend = "go:github.com/securego/gosec/v2/cmd/gosec"
 specifiers = ["latest"]
 
 [[tools."go:go.uber.org/nilaway/cmd/nilaway"]]
-version = "0.0.0-20261124161746-91ad9bf5d8e6"
+version = "0.0.0-20261130180843-dae38444ff72"
 backend = "go:go.uber.org/nilaway/cmd/nilaway"
 specifiers = ["latest"]
 
@@ -101,7 +101,7 @@ backend = "go:golang.org/x/tools/cmd/deadcode"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/tools/go/analysis/passes/nilness/cmd/nilness"]]
-version = "0.50.0"
+version = "0.53.0"
 backend = "go:golang.org/x/tools/go/analysis/passes/nilness/cmd/nilness"
 specifiers = ["latest"]
 
