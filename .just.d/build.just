@@ -158,11 +158,9 @@ release-sign: (_banner ">> signing release")
     (
         cd build/tar; shasum -a 256 go-camo-*.tar.gz > SHA256; \
         {{ MINISIGN }} -S -s {{ SIGN_KEY }} \
-          -c "go-camo-${APP_VER} SHA256" \
           -t "go-camo-${APP_VER} SHA256" \
           -m SHA256; \
         {{ MINISIGN }} -S -s {{ SIGN_KEY2 }} \
-          -c "go-camo-${APP_VER} SHA256" \
           -t "go-camo-${APP_VER} SHA256" \
           -m SHA256; \
     )
