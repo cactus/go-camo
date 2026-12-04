@@ -10,7 +10,9 @@ GITHASH := env("GITHASH", "")
 BUILD_OPTIONS := env("BUILD_OPTIONS", "-trimpath")
 BUILD_DEPFLAGS := env("BUILD_DEPFLAGS", '-tags netgo,production')
 BUILD_LDFLAGS := env("BUILD_LDFLAGS", '-s -w')
-SIGN_KEY := env("SIGN_KEY", home_dir() / ".minisign/go-camo.key")
+MINISIGN  := env("MINISIGN", "minizign")
+SIGN_KEY  := env("SIGN_KEY",  home_dir() / ".minisign/go-camo.key")
+SIGN_KEY2 := env("SIGN_KEY2", home_dir() / ".minisign/go-camo2.key")
 CC_BUILD_TARGETS := env("CC_BUILD_TARGETS", "go-camo url-tool")
 CC_BUILD_ARCHES := env("CC_BUILD_ARCHES", "darwin-arm64 freebsd-amd64 linux-amd64 linux-arm64 windows-amd64")
 GOVER := `go version | awk '{print $3}' | tr -d '.'`
@@ -155,10 +157,14 @@ release-sign: (_banner ">> signing release")
     fi
     (
         cd build/tar; shasum -a 256 go-camo-*.tar.gz > SHA256; \
-        minisign -S -s {{ SIGN_KEY }} \
+        {{ MINISIGN }} -S -s {{ SIGN_KEY }} \
           -c "go-camo-${APP_VER} SHA256" \
           -t "go-camo-${APP_VER} SHA256" \
-          -x SHA256.sig -m SHA256; \
+          -m SHA256; \
+        {{ MINISIGN }} -S -s {{ SIGN_KEY2 }} \
+          -c "go-camo-${APP_VER} SHA256" \
+          -t "go-camo-${APP_VER} SHA256" \
+          -m SHA256; \
     )
 
 # build: cross compile binaries; assemble tarballs; sign tarballs
