@@ -28,59 +28,50 @@ func TestHTrieCheckURL(t *testing.T) {
 		"||bücher.example.net||",
 	}
 
-	testMatch := []string{
-		"http://example.org/foo/test.png",
-		"http://example.org/foo/TEST.png",
-		"http://bar.example.com/foo/test.png",
-		"http://example.net/test.png",
-		"http://foo.example.net/",
-		"http://bar.example.net/foo/test.png",
-		"http://bar.example.net/foo/test.png.extra",
-		"http://bücher.example.net/",
-		"http://xn--bcher-kva.example.net/",
-		"http://baz.example.net/images/private/secret.png",
-		"http://baz.example.net/images/private//secret.png",
-		"http://baz.example.net/images/private%2Fsecret.png",
-		"http://baz.example.net/images/private/./secret.png",
-		"http://baz.example.net/images/private/secret.png?",
-	}
-
-	testNoMatch := []string{
-		"http://example.com/foo/test.png",
-		"http://example.org/foo/testx.png",
-		"http://foo.example.net/nope",
-		"http://bar.example.org/foo/testx.png",
-		"http://bar.example.net/foo/test.png.ex",
-		"http://bücher.example.com/",
-		"http://baz.example.net/images/private/../public/public.png",
-	}
-
 	dt := NewURLMatcher()
 	for _, rule := range rules {
 		err := dt.AddRule(rule)
 		assert.Nil(t, err)
 	}
 
+	f := func(s string, expected bool) {
+		t.Helper()
+		u, _ := url.Parse(s)
+		msg := "should NOT match"
+		if expected {
+			msg = "should match"
+		}
+		chk, err := dt.CheckURL(u)
+		assert.Nil(t, err)
+		assert.Equal(t, chk, expected, fmt.Sprintf("%s: %s", msg, s))
+	}
+
 	// fmt.Println(dt.RenderTree())
 
-	for _, u := range testMatch {
-		u, _ := url.Parse(u)
-		chk, err := dt.CheckURL(u)
-		assert.Nil(t, err)
-		assert.True(t, chk, fmt.Sprintf("should have matched: %s", urlPathUnescape(u)))
-	}
-	for _, u := range testNoMatch {
-		u, _ := url.Parse(u)
-		chk, err := dt.CheckURL(u)
-		assert.Nil(t, err)
-		assert.False(t, chk, fmt.Sprintf("should not have matched: %s", urlPathUnescape(u)))
-	}
-}
+	// test match
+	f("http://example.org/foo/test.png", true)
+	f("http://example.org/foo/TEST.png", true)
+	f("http://bar.example.com/foo/test.png", true)
+	f("http://example.net/test.png", true)
+	f("http://foo.example.net/", true)
+	f("http://bar.example.net/foo/test.png", true)
+	f("http://bar.example.net/foo/test.png.extra", true)
+	f("http://bücher.example.net/", true)
+	f("http://xn--bcher-kva.example.net/", true)
+	f("http://baz.example.net/images/private/secret.png", true)
+	f("http://baz.example.net/images/private//secret.png", true)
+	f("http://baz.example.net/images/private%2Fsecret.png", true)
+	f("http://baz.example.net/images/private/./secret.png", true)
+	f("http://baz.example.net/images/private/secret.png?", true)
 
-func urlPathUnescape(u *url.URL) string {
-	s := u.String()
-	p, _ := url.PathUnescape(s)
-	return p
+	// test no match
+	f("http://example.com/foo/test.png", false)
+	f("http://example.org/foo/testx.png", false)
+	f("http://foo.example.net/nope", false)
+	f("http://bar.example.org/foo/testx.png", false)
+	f("http://bar.example.net/foo/test.png.ex", false)
+	f("http://bücher.example.com/", false)
+	f("http://baz.example.net/images/private/../public/public.png", false)
 }
 
 func TestHTrieCheckHostname(t *testing.T) {
@@ -93,27 +84,6 @@ func TestHTrieCheckHostname(t *testing.T) {
 		"||bar.example.com||",
 	}
 
-	testMatch := []string{
-		"http://localhost/foo/test.png",
-		"http://foo.localhost/foo/test.png",
-		"http://bar.foo.localhost/foo/test.png",
-		"http://localdomain/foo/TEST.png",
-		"http://foo.localdomain/foo/test.png",
-		"http://bar.foo.localdomain/foo/test.png",
-		"http://bücher.example.net/",
-		"http://bar.example.com./",
-		"http://xn--bcher-kva.example.net/",
-	}
-
-	testNoMatch := []string{
-		"http://example.com/foo/test.png",
-		"http://example.org/foo/testx.png",
-		"http://foo.example.net/nope",
-		"http://bar.example.org/foo/testx.png",
-		"http://bar.example.net/foo/test.png.ex",
-		"http://bücher.example.com/",
-	}
-
 	dt := NewURLMatcher()
 	for _, rule := range rules {
 		err := dt.AddRule(rule)
@@ -122,20 +92,38 @@ func TestHTrieCheckHostname(t *testing.T) {
 		}
 	}
 
+	f := func(s string, expected bool) {
+		t.Helper()
+		u, _ := url.Parse(s)
+		msg := "should NOT match"
+		if expected {
+			msg = "should match"
+		}
+		chk, err := dt.CheckHostname(u.Hostname())
+		assert.Nil(t, err)
+		assert.Equal(t, chk, expected, fmt.Sprintf("%s: %s", msg, s))
+	}
+
 	// fmt.Println(dt.RenderTree())
 
-	for _, u := range testMatch {
-		u, _ := url.Parse(u)
-		result, err := dt.CheckHostname(u.Hostname())
-		assert.Nil(t, err)
-		assert.True(t, result, fmt.Sprintf("should have matched: %s", urlPathUnescape(u)))
-	}
-	for _, u := range testNoMatch {
-		u, _ := url.Parse(u)
-		result, err := dt.CheckHostname(u.Hostname())
-		assert.Nil(t, err)
-		assert.False(t, result, fmt.Sprintf("should not have matched: %s", urlPathUnescape(u)))
-	}
+	// test match
+	f("http://localhost/foo/test.png", true)
+	f("http://foo.localhost/foo/test.png", true)
+	f("http://bar.foo.localhost/foo/test.png", true)
+	f("http://localdomain/foo/TEST.png", true)
+	f("http://foo.localdomain/foo/test.png", true)
+	f("http://bar.foo.localdomain/foo/test.png", true)
+	f("http://bücher.example.net/", true)
+	f("http://bar.example.com./", true)
+	f("http://xn--bcher-kva.example.net/", true)
+
+	// test no match
+	f("http://example.com/foo/test.png", false)
+	f("http://example.org/foo/testx.png", false)
+	f("http://foo.example.net/nope", false)
+	f("http://bar.example.org/foo/testx.png", false)
+	f("http://bar.example.net/foo/test.png.ex", false)
+	f("http://bücher.example.com/", false)
 }
 
 func TestHTrieCheckBadRules(t *testing.T) {
