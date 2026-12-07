@@ -51,7 +51,7 @@ backend = "go:github.com/cortesi/modd/cmd/modd"
 specifiers = ["latest"]
 
 [[tools."go:github.com/dkorunic/betteralign/cmd/betteralign"]]
-version = "0.16.1"
+version = "0.16.2"
 backend = "go:github.com/dkorunic/betteralign/cmd/betteralign"
 specifiers = ["latest"]
 
@@ -86,7 +86,7 @@ backend = "go:github.com/securego/gosec/v2/cmd/gosec"
 specifiers = ["latest"]
 
 [[tools."go:go.uber.org/nilaway/cmd/nilaway"]]
-version = "0.0.0-20261202182446-ebc0be1f5d12"
+version = "0.0.0-20261207123437-be94db5d41cc"
 backend = "go:go.uber.org/nilaway/cmd/nilaway"
 specifiers = ["latest"]
 
