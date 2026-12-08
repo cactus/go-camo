@@ -10,7 +10,6 @@ GITHASH := env("GITHASH", "")
 BUILD_OPTIONS := env("BUILD_OPTIONS", "-trimpath")
 BUILD_DEPFLAGS := env("BUILD_DEPFLAGS", '-tags netgo,production')
 BUILD_LDFLAGS := env("BUILD_LDFLAGS", '-s -w')
-MINISIGN  := env("MINISIGN", "minizign")
 SIGN_KEY  := env("SIGN_KEY",  home_dir() / ".minisign/go-camo.key")
 SIGN_KEY2 := env("SIGN_KEY2", home_dir() / ".minisign/go-camo2.key")
 CC_BUILD_TARGETS := env("CC_BUILD_TARGETS", "go-camo url-tool")
@@ -18,6 +17,16 @@ CC_BUILD_ARCHES := env("CC_BUILD_ARCHES", "darwin-arm64 freebsd-amd64 linux-amd6
 GOVER := `go version | awk '{print $3}' | tr -d '.'`
 OS := `go env GOHOSTOS`
 ARCH := `go env GOHOSTARCH`
+
+_minizign := which("minizign")
+_minisign := which("minisign")
+MINISIGN := if _minizign {
+    _minizign
+} else if _minisign {
+    _minisign
+} else {
+    error("minizign/minisign not found")
+}
 
 # export some build specific env vars
 export VERSION_VAR := "main.ServerVersion"
