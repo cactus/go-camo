@@ -197,7 +197,7 @@ func (cli *CLI) Run() {
 		var err error
 		filters, err = loadFilterList(cli.FilterRuleset)
 		if err != nil {
-			mlog.Fatal("Could not read filter-ruleset", err)
+			mlog.Fatal(err)
 		}
 	}
 

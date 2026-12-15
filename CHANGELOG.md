@@ -1,5 +1,9 @@
 # HEAD
 
+# v3.2 - 2026-12-18
+
+-   Error out on startup if filter-ruleset contains invalid codepoints, or too long of a line.
+
 # v3.1 - 2026-10-22
 
 -   Fix startup panic with `--metrics` by removing duplicate build-info registration.

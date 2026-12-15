@@ -6,6 +6,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
@@ -30,36 +31,37 @@ func loadFilterList(fname string) ([]camo.FilterFunc, error) {
 	hasAllow := false
 	hasDeny := false
 
+	lineNum := 0
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
+		lineNum++
 		line := strings.TrimSpace(scanner.Text())
 
 		switch {
 		case strings.HasPrefix(line, "allow|"):
 			line = strings.TrimPrefix(line, "allow")
-			err = allowFilter.AddRule(line)
+			err := allowFilter.AddRule(line)
 			if err != nil {
-				break
+				return nil, fmt.Errorf("error processing filter-ruleset (%s:%d): %w", fname, lineNum, err)
 			}
 			hasAllow = true
 		case strings.HasPrefix(line, "deny|"):
 			line = strings.TrimPrefix(line, "deny")
-			err = denyFilter.AddRule(line)
+			err := denyFilter.AddRule(line)
 			if err != nil {
-				break
+				return nil, fmt.Errorf("error processing filter-ruleset (%s:%d): %w", fname, lineNum, err)
 			}
 			hasDeny = true
 		default:
-			fmt.Println("ignoring line: ", line)
-		}
-
-		err = scanner.Err()
-		if err != nil {
-			break
+			// fmt.Println("ignoring line: ", line)
+			return nil, fmt.Errorf("error processing filter-ruleset (%s:%d): bad rule format", fname, lineNum)
 		}
 	}
-	if err != nil {
-		return nil, fmt.Errorf("error building filter ruleset: %s", err)
+	if err := scanner.Err(); err != nil {
+		if errors.Is(err, bufio.ErrTooLong) {
+			return nil, fmt.Errorf("error processing filter-ruleset (%s:%d): line too long", fname, lineNum+1)
+		}
+		return nil, fmt.Errorf("error processing filter-ruleset (%s): %w", fname, err)
 	}
 
 	// append in order. allow first, then deny filters.
@@ -92,6 +94,9 @@ func loadFilterList(fname string) ([]camo.FilterFunc, error) {
 				" ",
 			),
 		)
+	}
+	if !hasAllow && !hasDeny {
+		return nil, fmt.Errorf("error processing filter-ruleset (%s): no rules found", fname)
 	}
 
 	return filterFuncs, nil

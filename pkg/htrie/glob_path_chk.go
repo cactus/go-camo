@@ -21,7 +21,11 @@ type GlobPathChecker struct {
 func (gpc *GlobPathChecker) parseRule(rule string) (string, string, error) {
 	rule = strings.TrimRight(rule, "|")
 	if strings.Count(rule, "|") != 2 {
-		return "", "", fmt.Errorf("bad rule format: %s", rule)
+		return "", "", fmt.Errorf("rule path invalid format: %s", rule)
+	}
+
+	if stringContainsInvalidBytes(rule) {
+		return "", "", fmt.Errorf("rule path contains invalid bytes: %q", rule)
 	}
 
 	ruleset := make([]strings.Builder, 2)
@@ -73,7 +77,7 @@ func (gpc *GlobPathChecker) AddRule(rule string) error {
 	}
 
 	if strings.ContainsAny(urlRuleMatch, "?#") {
-		return fmt.Errorf("bad url: contains query string components")
+		return fmt.Errorf("rule path contains query string components: %q", rule)
 	}
 
 	// pipe encodes to %7C, and since pipe isn't valid unencoded in the rule
@@ -93,7 +97,7 @@ func (gpc *GlobPathChecker) AddRule(rule string) error {
 
 	u, err := url.Parse(urlRuleMatch)
 	if err != nil {
-		return fmt.Errorf("bad url: %s", err)
+		return fmt.Errorf("rule path failed to parse: %s", err)
 	}
 
 	escapedURL := u.EscapedPath()

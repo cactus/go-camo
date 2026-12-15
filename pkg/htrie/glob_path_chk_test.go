@@ -164,6 +164,23 @@ func TestGlobPathCheckerPathsMisc(t *testing.T) {
 	f("pickley/dilly+brine", false)
 }
 
+func TestGlobPathCheckerBadPaths(t *testing.T) {
+	t.Parallel()
+
+	f := func(rule string, expectedErr any) {
+		t.Helper()
+
+		gpc := NewGlobPathChecker()
+		err := gpc.AddRule(rule)
+		assert.Error(t, err, expectedErr)
+	}
+
+	f("||foo?#nope", "rule path contains query string components")
+	f("|||foo", "rule path invalid format")
+	f("|foo", "rule path invalid format")
+	f("||\u200dfoo", "rule path contains invalid bytes")
+}
+
 func BenchmarkGlobPathChecker(b *testing.B) {
 	rules := []string{
 		"|i|*/test.png",

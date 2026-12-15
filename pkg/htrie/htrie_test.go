@@ -140,6 +140,26 @@ func TestHTrieCheckBadRules(t *testing.T) {
 	f("|s|||", "no domain specified")
 	f("|s|*.||", "empty component")
 	f("|s|.||", "no domain specified")
+
+	f("\xEF\xBB\xBF|s|localhost||", "rule contains invalid bytes")
+	f("|s|\xEF\xBB\xBFlocalhost||/path", "rule contains invalid bytes")
+	f("|s|localhost||\xEF\xBB\xBF/path", "rule contains invalid bytes")
+
+	f("\u200b|s|localhost||/path", "rule contains invalid bytes")
+	f("|s|\u200blocalhost||/path", "rule contains invalid bytes")
+	f("|s|localhost||\u200b/path", "rule contains invalid bytes")
+
+	f("\ufeff|s|localhost||/path", "rule contains invalid bytes")
+	f("|s|\ufefflocalhost||/path", "rule contains invalid bytes")
+	f("|s|localhost||\ufeff/path", "rule contains invalid bytes")
+
+	f("\u200d|s|localhost||/path", "rule contains invalid bytes")
+	f("|s|\u200dlocalhost||/path", "rule contains invalid bytes")
+	f("|s|localhost||\u200d/path", "rule contains invalid bytes")
+
+	f("\u200c|s|localhost||/path", "rule contains invalid bytes")
+	f("|s|\u200clocalhost||/path", "rule contains invalid bytes")
+	f("|s|localhost||\u200c/path", "rule contains invalid bytes")
 }
 
 func BenchmarkHTrieCreate(b *testing.B) {

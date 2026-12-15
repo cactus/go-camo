@@ -98,6 +98,10 @@ func (dt *URLMatcher) AddRule(rule string) error {
 		return err
 	}
 
+	if !isValidHostname(hostRuleMatch) {
+		return fmt.Errorf("rule contains invalid characters in hostname: %q", rule)
+	}
+
 	hostRuleMatch = prefix + hostRuleMatch
 
 	diswild := false
@@ -323,6 +327,10 @@ func parseRule(rule string) ([]string, error) {
 	}
 	if strings.Count(rule, "|") != 4 {
 		return nil, fmt.Errorf("bad rule format: %s", rule)
+	}
+
+	if stringContainsInvalidBytes(rule) {
+		return nil, fmt.Errorf("rule contains invalid bytes: %q", rule)
 	}
 
 	ruleset := make([]strings.Builder, 4)
