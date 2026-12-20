@@ -6,7 +6,7 @@ require (
 	codeberg.org/dropwhile/go-droplibs v1.2.0
 	github.com/alecthomas/kong v1.17.0
 	github.com/prometheus/client_golang v1.25.0
-	github.com/quic-go/quic-go v0.66.0
+	github.com/quic-go/quic-go v0.67.0
 	github.com/rdforte/gomaxecs v1.1.2
 	golang.org/x/net v0.65.0
 )
@@ -21,7 +21,7 @@ require (
 	github.com/prometheus/procfs v0.23.0 // indirect
 	github.com/quic-go/qpack v0.6.0 // indirect
 	go.uber.org/mock v0.6.0 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
