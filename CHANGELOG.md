@@ -1,6 +1,6 @@
 # HEAD
 
-# v3.2 - 2026-12-18
+# v3.2 - 2026-12-20
 
 -   Error out on startup if filter-ruleset contains invalid codepoints, or too long of a line.
 
