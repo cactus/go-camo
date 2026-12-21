@@ -20,6 +20,7 @@ func TestGlobPathChecker(t *testing.T) {
 		"||/hodor/test.png",
 		"||/hodor/test.png.longer",
 		"||/hodor/bar*",
+		"||/something/",
 		"||/hodor/ütest.png",
 		"||/no*/to/s*/here",
 		"||/i/can/s*/it*",
@@ -54,20 +55,36 @@ func TestGlobPathChecker(t *testing.T) {
 	f("http://bar.example.com/foo/TEST.png", true)
 	f("http://example.org/foo/test.png", true)
 	f("http://example.org/hodor/test.png", true)
+	f("http://example.org/hodor/test.%70ng", true)
 	f("http://example.org/hodor/ütest.png", true)
 	f("http://example.org/hodor/test.png.longer", true)
 	f("http://example.org/hodor/bartholemew", true)
 	f("http://example.org/hodor/bart/homer.png", true)
+	f("http://example.org/hodor/bar%2A", true)
 	f("http://example.net/nothing/to/see/here", true)
 	f("http://example.net/i/can/see/it/in/the/clouds/file.png", true)
+	f("http://example.net/%69/can/see/it/in/the/clouds/file.png", true)
 	f("http://example.org/play/base/ball/img.png", true)
 	f("http://example.org/yalp/base/llab/img.png", true)
-	f("http://example.org/yalpllab/img.png", true)
+	f("http://example.org/hodor/%2e%2e/test.png", true)
+	f("http://example.org/hodor/.%2e/test.png", true)
+	f("http://example.org/hodor/..%2ftest.png", true)
+	f("http://example.org/hodor/%2e%2e%2ftest.png", true)
+	f("http://example.org/something/", true)
+	f("http://example.org/something/./", true)
+	f("http://example.org/something/%2e/", true)
+	f("http://example.org/something/../something/", true)
+	f("http://example.org/something/%2e%2e/something/", true)
+	f("http://example.org/something/%2e%2e%2fsomething/", true)
+	f("http://example.org/something/../something/./", true)
 
 	// test no match
 	f("http://bar.example.com/foo/testx.png", false)
 	f("http://example.net/something/to/see/here/file.png", false)
 	f("http://example.org/hodor/test.png.long", false)
+	// double escaped should not match, as it will be single escaped once
+	// for processing
+	f("http://example.org/hodor/%252e%252e%252ftest.png", false)
 }
 
 func TestGlobPathCheckerEscapes(t *testing.T) {

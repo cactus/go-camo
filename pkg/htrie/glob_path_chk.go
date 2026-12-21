@@ -7,6 +7,7 @@ package htrie
 import (
 	"fmt"
 	"net/url"
+	"path"
 	"strings"
 )
 
@@ -161,20 +162,21 @@ func NewGlobPathChecker() *GlobPathChecker {
 	return &GlobPathChecker{}
 }
 
-var escapedSlashReplacer = strings.NewReplacer(
-	"%2F", "/",
-	"%2f", "/",
-)
-
 func CleanPath(u *url.URL) string {
 	if len(u.Path) > 0 {
-		// JoinPath handles normalization:
+		// path.Clean handles normalization:
 		//  /bar//foo/x -> /bar/foo/x
 		//  /bar/./foo/x -> /bar/foo/x
 		//  /bar/../foo/x -> /foo/x
-		u = u.JoinPath()
-		// also replace %2F with / in path segments
-		u.RawPath = escapedSlashReplacer.Replace(u.EscapedPath())
+		// Use the already escaped u.Path, to ensure appropriate percent decoding
+		p := path.Clean(u.Path)
+		if strings.HasSuffix(u.Path, "/") && p != "/" {
+			p += "/"
+		}
+		// then set Path to cleaned value, and clear RawPath to force a fresh re-escaping of Path
+		u.Path = p
+		u.RawPath = ""
+		return u.EscapedPath()
 	}
 	return u.EscapedPath()
 }
