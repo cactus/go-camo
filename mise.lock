@@ -76,17 +76,17 @@ backend = "go:github.com/kojah/gohawk"
 specifiers = ["latest"]
 
 [[tools."go:github.com/mgechev/revive"]]
-version = "1.17.1"
+version = "1.18.0"
 backend = "go:github.com/mgechev/revive"
 specifiers = ["latest"]
 
 [[tools."go:github.com/securego/gosec/v2/cmd/gosec"]]
-version = "2.30.0"
+version = "2.31.0"
 backend = "go:github.com/securego/gosec/v2/cmd/gosec"
 specifiers = ["latest"]
 
 [[tools."go:go.uber.org/nilaway/cmd/nilaway"]]
-version = "0.0.0-20261219224529-b6c9e6a8ff7a"
+version = "0.0.0-20261223161700-00f5cfdb2c05"
 backend = "go:go.uber.org/nilaway/cmd/nilaway"
 specifiers = ["latest"]
 
