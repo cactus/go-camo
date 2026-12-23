@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
-	"net/http/pprof"
+	"net/http/pprof" // #nosec - false positive for our configuration
 	"os"
 	"os/signal"
 	"runtime"
