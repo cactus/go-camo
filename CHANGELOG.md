@@ -3,7 +3,7 @@
 # v3.3 - 2026-12-23
 
 -   better fix for path matching encoding issues
-    ([GHSA-3h59-gvxr-4h63](https://github.com/cactus/go-camo/security/advisories/GHSA-3h59-gvxr-4h63)
+    ([GHSA-3h59-gvxr-4h63](https://github.com/cactus/go-camo/security/advisories/GHSA-3h59-gvxr-4h63))
 
 # v3.2 - 2026-12-20
 
