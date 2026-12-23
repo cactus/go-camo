@@ -140,9 +140,14 @@ func (dt *URLMatcher) AddRule(rule string) error {
 
 		if i == 0 {
 			// hit the end of label
+			// a bare domain rule already on this node matches every path,
+			// so a later path rule must not narrow it (rule order must not matter)
+			bareExists := curdt.canMatch && !curdt.hasRules
 			curdt.canMatch = true
 			if hasRules {
-				curdt.hasRules = true
+				if !bareExists {
+					curdt.hasRules = true
+				}
 				err := curdt.addPathRule(pathRule)
 				if err != nil {
 					return err
