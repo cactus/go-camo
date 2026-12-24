@@ -74,6 +74,61 @@ func TestHTrieCheckURL(t *testing.T) {
 	f("http://baz.example.net/images/private/../public/public.png", false)
 }
 
+func TestHTrieBareDomainRuleOrder(t *testing.T) {
+	t.Parallel()
+
+	f := func(rules []string, s string, expected bool) {
+		t.Helper()
+
+		dt := NewURLMatcher()
+		for _, rule := range rules {
+			err := dt.AddRule(rule)
+			if err != nil {
+				t.Errorf("failed to add domain rule: %s", err)
+			}
+		}
+
+		fmt.Println(dt.RenderTree())
+
+		u, _ := url.Parse(s)
+		msg := "should NOT match"
+		if expected {
+			msg = "should match"
+		}
+		chk, err := dt.CheckURL(u)
+		assert.Nil(t, err)
+		assert.Equal(t, chk, expected, fmt.Sprintf("%s: %s", msg, s))
+	}
+
+	rulesC := []string{
+		"||*.example.com||/foo/*",
+		"|s|example.com||",
+	}
+
+	f(rulesC, "http://foo.example.com/foo/a.png", true)
+	f(rulesC, "http://foo.example.com/other/a.png", true)
+	f(rulesC, "http://example.com/foo/a.png", true)
+	f(rulesC, "http://example.com/other/a.png", true)
+
+	// A bare domain rule and a path rule for the same host must not depend on
+	// the order they were added in: the bare domain rule matches every path.
+	rulesA := []string{
+		"||example.com||",
+		"||example.com||/foo/*",
+	}
+
+	f(rulesA, "http://example.com/foo/a.png", true)
+	f(rulesA, "http://example.com/other/a.png", true)
+
+	rulesB := []string{
+		"||example.com||/foo/*",
+		"||example.com||",
+	}
+
+	f(rulesB, "http://example.com/foo/a.png", true)
+	f(rulesB, "http://example.com/other/a.png", true)
+}
+
 func TestHTrieCheckHostname(t *testing.T) {
 	t.Parallel()
 

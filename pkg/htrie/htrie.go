@@ -138,18 +138,37 @@ func (dt *URLMatcher) AddRule(rule string) error {
 
 		curdt = curdt.getOrNewSubTree(label)
 
-		if i == 0 {
-			// hit the end of label
-			curdt.canMatch = true
-			if hasRules {
-				curdt.hasRules = true
-				err := curdt.addPathRule(pathRule)
-				if err != nil {
-					return err
+		if i == 0 { // hit the end of label
+			// check if we already have a bare "always match" leaf (hasRules==false).
+			// if we do, no sense adding rules to it, since it should always match.
+			// this also ensures rule order in filter file does not matter.
+			//
+			// | curdt.   | curdt.   |
+			// | canMatch | hasRules |
+			// |----------|----------|
+			// | F        | F        | ok to set canMatch and insert rules
+			// | T        | F        | skip inserting rules, already bare rule-less "always match"
+			// | F        | T        | should not be possible, but correctively set canMatch and insert rules
+			// | T        | T        | ok to insert rules
+			//
+			bareExists := curdt.canMatch && !curdt.hasRules
+			if !bareExists {
+				curdt.canMatch = true
+				if hasRules {
+					curdt.hasRules = true
+					err := curdt.addPathRule(pathRule)
+					if err != nil {
+						return err
+					}
+				} else {
+					curdt.hasRules = false
+					// if we happened to have path rules from a previous rule, but this
+					// rule is a rule-less host only match, it will take precedence, so
+					// delete any existing rules.
+					curdt.pathChecker = nil
 				}
-			} else {
-				curdt.hasRules = false
 			}
+
 			if diswild || label == "*" {
 				curdt.isWild = true
 			}
