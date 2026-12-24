@@ -1,5 +1,9 @@
 # HEAD
 
+-   fix issue with filter rule insertion order\
+    ref: https://github.com/cactus/go-camo/pull/91\
+    fixed in c01d7ce18c08d5c9bed93134081ea76a17ba6548
+
 # v3.3 - 2026-12-23
 
 -   better fix for path matching encoding issues
