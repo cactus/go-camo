@@ -1,3 +1,5 @@
+# look in .config/just for split configurations
+
 # this setting will allow passing arguments through to tasks, see the docs here
 # https://just.systems/man/en/settings.html#positional-arguments
 set positional-arguments
@@ -17,10 +19,10 @@ import? '~/.justfile'
 import? '~/justfile'
 
 # import split up files
-import '.just.d/build.just'
-import '.just.d/check.just'
-import '.just.d/hygiene.just'
-import '.just.d/test.just'
+import '.config/just/build.just'
+import '.config/just/check.just'
+import '.config/just/hygiene.just'
+import '.config/just/test.just'
 
 # some justfile global exports
 export GOPRIVATE := "github.com/dropwhile/go-camo"

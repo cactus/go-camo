@@ -1,3 +1,5 @@
+# look in .config/mise/ for split configurations
+
 [settings]
 experimental = true
 fetch_remote_versions_timeout = "10s"
