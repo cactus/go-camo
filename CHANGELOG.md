@@ -1,5 +1,7 @@
 # HEAD
 
+# v3.4 - 2026-12-26
+
 -   fix issue with filter rule insertion order \
     ref: https://github.com/cactus/go-camo/pull/91 \
     fixed in https://github.com/cactus/go-camo/commit/c01d7ce18c08d5c9bed93134081ea76a17ba6548
