@@ -1,0 +1,5 @@
+env = ["development"]
+env_conf_d = true
+
+[env_sets]
+development = ["build", "develop"]

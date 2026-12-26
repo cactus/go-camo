@@ -1,6 +1,4 @@
-/.cache/
 /.vscode
-/.tools/
 /build
 /config.json
 /diagrams
@@ -14,4 +12,4 @@
 /test-ruleset.conf
 /man/*.html
 /man/*.[1-9]
-/mise.local.toml
+*.local.toml

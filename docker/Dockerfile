@@ -12,7 +12,8 @@ COPY --from=ghcr.io/jdx/mise:latest /usr/local/bin/mise /usr/local/bin/mise
 # install build tools
 ENV MISE_TRUSTED_CONFIG_PATHS="/workdir"
 ENV MISE_YES=1
-COPY mise.toml mise.lock ./
+ARG MISE_ENV=build
+COPY .config/ ./.config/
 RUN mise install --locked
 
 # download go modules
